@@ -1,7 +1,0 @@
-releases:
-  - name: jenkins
-    namespace: jenkins
-    chart: jenkins/jenkins
-    version: 4.5.0
-    values:
-      - values.yaml
