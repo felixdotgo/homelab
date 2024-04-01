@@ -5,6 +5,9 @@ repositories:
     url: https://charts.bitnami.com/bitnami
   - name: gitea
     url: https://dl.gitea.io/charts
+  - name: rock8s
+    url: https://charts.rock8s.com
 
 helmfiles:
   - ./gitea/helmfile.yaml
+  - ./zentao/helmfile.yaml

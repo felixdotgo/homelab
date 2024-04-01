@@ -1,0 +1,7 @@
+config:
+  zentao:
+    hostname: "zentao.yourdomain.com"
+    baseUrl: "zentao.yourdomain.com"
+  mysql:
+    host: "zentao-mysql.project-management.svc"
+    password: "root"

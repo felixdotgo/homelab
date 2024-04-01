@@ -1,0 +1,5 @@
+auth:
+  rootPassword: "root"
+  database: "zentao"
+  username: "myuser"
+  password: "mypassword"

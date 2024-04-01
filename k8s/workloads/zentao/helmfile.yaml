@@ -1,0 +1,14 @@
+releases:
+  - name: zentao
+    namespace: project-management
+    chart: rock8s/zentao
+    version: 0.0.1
+    values:
+      - values.yaml
+
+  - name: zentao-mysql
+    namespace: project-management
+    chart: bitnami/mysql
+    version: 10.1.0
+    values:
+      - mysql.yaml
