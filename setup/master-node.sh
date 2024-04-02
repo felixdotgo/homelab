@@ -22,7 +22,7 @@ if ! [ -x "$(command -v helm)"]; then
 fi
 
 
-curl -sfL https://get.k3s.io | INSTALL_K3S_CHANNEL="v1.25.7+k3s1" INSTALL_K3S_EXEC="server --disable=traefik" sh -
+curl -sfL https://get.k3s.io | INSTALL_K3S_CHANNEL="v1.25.7+k3s1" INSTALL_K3S_EXEC="server" sh -
 
 blue "Generate kube_config file (root permission required)"
 sudo cp /etc/rancher/k3s/k3s.yaml ./kube_config
