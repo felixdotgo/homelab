@@ -6,6 +6,18 @@ After working with Kubernetes for a year, I think it's time to build a cluster a
 - kubectl
 - helm3
 - helmfile
+## My homelab specs
+### Specs
+- Internet with 1Gbps bandwidth
+- Router Xiaomi CR6608 (I bought a used one on Shopee)
+- Cluster Dell optiplex 3060 small form factor
+  - Intel core i5 8400
+  - 16GB RAM
+  - 256GB SSD
+### Cost
+- Internet: $10/month
+- Router: $30
+- Cluster: $250
 ## Deploy nodes
 ### Master node
 ```bash
