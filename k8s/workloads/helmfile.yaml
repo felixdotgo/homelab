@@ -7,7 +7,10 @@ repositories:
     url: https://dl.gitea.io/charts
   - name: rock8s
     url: https://charts.rock8s.com
+  - name: rm3l
+    url: https://helm-charts.rm3l.org
 
 helmfiles:
   - ./gitea/helmfile.yaml
   - ./zentao/helmfile.yaml
+  - ./adguard/helmfile.yaml

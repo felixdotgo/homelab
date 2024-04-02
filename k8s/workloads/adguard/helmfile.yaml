@@ -1,0 +1,7 @@
+releases:
+  - name: adguard-home
+    namespace: adguard
+    chart: rm3l/adguard-home
+    version: 0.13.0
+    values:
+      - values.yaml
