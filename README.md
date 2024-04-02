@@ -68,12 +68,14 @@ cd k8s/workloads
 # Run deploy script
 ./deploy.sh
 ```
+## Added applications
+- Cert manager (maybe not useful when I use cloudflare tunnel)
+- Loki stack (grafana, prometheus, loki)
+- Cloudflared (for expose cluster to the internet)
+- Gitea
+- Zentao (project management)
+- Adguard Home (home DNS, ads blocking)
 ## Note
 Currently, the script to deploy the k8s cluster still not convenient. I'm still working to make it more friendly and easy to use.
-## TODOs
-- [ ] Add more default applications like Gitea, ArgoCD, Tekton,...
-- [ ] Use global yaml config instead of manual update config at beginning
-- [ ] Ansible for server setup
-- [ ] Support PXE boot for OS install
 ## License
 This repository was published under MIT license. Take a look at `LICENSE` file for more detail.
