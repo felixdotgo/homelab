@@ -1,5 +1,6 @@
+# tunnelID and tunnelName value are the same
 tunnelID:
 auth:
   tunnelName:
   tunnelSecret:
-  accountTag: 
+  accountTag:
