@@ -16,7 +16,7 @@ After working with Kubernetes for a year, I think it's time to build a cluster a
 | Internet connection | 1Gbps bandwidth                                                                                               | $10/month                           |
 | Router              | Xiaomi CR6608                                                                                                 | $30 (I bought a used one on Shopee) |
 | Cluster             | Dell optiplex 3060 small form factor: <ul><li>Intel core i5 8400</li><li>16GB RAM</li><li>256GB SSD</li></ul> | $250                                |
-
+| Operating System | Ubuntu Server 22.04 | Free |
 
 ## Deploy cluster
 ### Master node
