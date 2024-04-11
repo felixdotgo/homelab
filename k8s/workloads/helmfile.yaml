@@ -18,6 +18,6 @@ repositories:
 
 helmfiles:
   - ./gitea/helmfile.yaml
-  - ./zentao/helmfile.yaml
+  # - ./zentao/helmfile.yaml
   - ./adguard/helmfile.yaml
   - ./focalboard/helmfile.yaml
