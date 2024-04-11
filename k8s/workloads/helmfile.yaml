@@ -9,8 +9,15 @@ repositories:
     url: https://charts.rock8s.com
   - name: rm3l
     url: https://helm-charts.rm3l.org
+  # - name: truecharts
+  #   url: https://charts.truecharts.org
+  - name: mattermost
+    url: https://helm.mattermost.com
+  - name: iamfelix
+    url: https://iamfelix.dev/helm-charts
 
 helmfiles:
   - ./gitea/helmfile.yaml
   - ./zentao/helmfile.yaml
   - ./adguard/helmfile.yaml
+  - ./focalboard/helmfile.yaml

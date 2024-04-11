@@ -1,0 +1,7 @@
+releases:
+  - name: focalboard
+    namespace: focalboard
+    chart: iamfelix/focalboard
+    version: 0.5.1
+    values:
+      - values.yaml
