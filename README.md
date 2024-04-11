@@ -1,31 +1,31 @@
-# Homelab
+# 🔬 Homelab
 ## The story
 After working with Kubernetes for a year, I think it's time to build a cluster at home. There are so many GitHub repositories or youtube tutorials out there that I could use and instantly start. But doing it myself from scratch is more valuable for me. So I created this repo.
-## Prerequisites
+
+
+## 🚨 Prerequisites
 - cmake (aka make)
 - kubectl
 - helm3
 - helmfile
-## My homelab specs
-### Specs
-- Internet with 1Gbps bandwidth
-- Router Xiaomi CR6608 (I bought a used one on Shopee)
-- Cluster Dell optiplex 3060 small form factor
-  - Intel core i5 8400
-  - 16GB RAM
-  - 256GB SSD
-### Cost
-- Internet: $10/month
-- Router: $30
-- Cluster: $250
-## Deploy nodes
+
+
+## My homelab specs and cost
+| #                   | Specs                                                                                                         | Cost                                |
+| ------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Internet connection | 1Gbps bandwidth                                                                                               | $10/month                           |
+| Router              | Xiaomi CR6608                                                                                                 | $30 (I bought a used one on Shopee) |
+| Cluster             | Dell optiplex 3060 small form factor: <ul><li>Intel core i5 8400</li><li>16GB RAM</li><li>256GB SSD</li></ul> | $250                                |
+
+
+## Deploy cluster
 ### Master node
 ```bash
 make run-master
 ```
 After the master node started, you will see a `kube_config` file in the root, copy this file to `<home_path>/.kube/config` on your computer for managing the cluster later.
 ### Worker node
-Before start your worker node, first create the `.env` file at the root directory with the following format
+You can skip this part if you just want to run single node cluster. Before start your worker node, first create the `.env` file at the root directory with the following format
 ```bash
 # The master node IP is the IP of the machine that you run master node on it
 K3S_URL=https://<your_master_node_ip>:6443
@@ -36,8 +36,11 @@ Then run your worker node
 ```bash
 make run-worker
 ```
+
+
 ## Deploy workloads
-### Update configurations
+<span style="color:red">Please note that in this section you must do step by step to make sure your cluster can publish to the internet.</span>
+### 1. Update configurations
 #### Cloudflare
 I don't have a static IP address at home, so the best choice until now is CloudFlare Tunnel - it's fast and free. In my experience with CloudFlare Tunnel, the speed is pretty quick if you want to publish a blog, or in my friend's use case, the media server can stream with a buffer time around seconds. You can learn how to create your tunnel [here](https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/install-and-setup/tunnel-guide/remote/). After you created your tunnel, get the token value like the image below and decode it with base64.
 ![](docs/images/connector-a2c43c46.png)
@@ -63,8 +66,7 @@ Please note that your need to change `/usr/local/bin/cloudflared` path match the
 
 Finally, update your tunnel public hostnames and you're good to go
 ![](docs/images/tunnel-config.jpg)
-
-#### Deploy base workloads
+### 3. Deploy base workloads
 After finishing the configuration part, use these commands to deploy base workloads for our cluster. These workloads will be the backbone for the entire cluster, they are including monitoring, cert manager, tunnel, ...
 ```bash
 # Move to k8s/base directory
@@ -72,7 +74,7 @@ cd k8s/base
 # Run deploy script
 ./deploy.sh
 ```
-#### Deploy workloads
+### 4. Deploy workloads
 Finally after base workloads has been deployed, you can deploy your workloads. This `workloads` directory will be the place that you put all of your k8s applications.
 ```bash
 # Move to k8s/workloads directory
@@ -80,13 +82,20 @@ cd k8s/workloads
 # Run deploy script
 ./deploy.sh
 ```
+
 ## Added applications
-- Cert manager (maybe not useful when I use cloudflare tunnel)
-- Loki stack (grafana, prometheus, loki)
-- Cloudflared (for expose cluster to the internet)
-- Gitea
-- Zentao (project management)
-- Adguard Home (home DNS, ads blocking)
+| Logo | Name | Description |
+| - | - | - |
+| <img src="https://upload.wikimedia.org/wikipedia/commons/1/1b/Traefik.logo.png" width="48px" /> | Traefik | Kubernetes ingress. |
+| <img src="https://raw.githubusercontent.com/cert-manager/cert-manager/d53c0b9270f8cd90d908460d69502694e1838f5f/logo/logo-small.png" width="48px" /> | Cert manager | Let's encrypt certificate manager. |
+| <img src="https://gitlab.com/uploads/-/system/project/avatar/928825/grafana_icon.png" width="48px" /> | Grafana | Dashboard monitoring. |
+| <img src="https://files.readme.io/e5e1b43-grafana-loki.png" width="48px" /> | Loki | Log aggregation for grafana. |
+| <img src="https://cdn.iconscout.com/icon/free/png-128/free-prometheus-282488.png?f=webp" width="48px" /> | Prometheus | Monitoring system. |
+| <img src="https://upload.wikimedia.org/wikipedia/commons/9/94/Cloudflare_Logo.png" width="48px" /> | Cloudflare Tunnel | To expose cluster to the internet, remote SSH access. |
+| <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Gitea_Logo.svg/2048px-Gitea_Logo.svg.png" width="48px" /> | Gitea | Replacement for Github, Gitlab. |
+| <img src="https://static-00.iconduck.com/assets.00/adguard-home-icon-2023x2048-zxumr62h.png" width="48px" /> | Adguard Home | Adblocker, local DNS resolver. |
+| <img src="https://store-images.s-microsoft.com/image/apps.47863.13708520482797562.a4cf2c03-c467-43da-8665-3f4f7f623ce8.b5a36b4e-d901-44b9-8a8f-44f323dd0fbe" width="48px" /> | Focalboard | Task management tool. Trello, Asana alternative. |
+
 ## Note
 Currently, the script to deploy the k8s cluster still not convenient. I'm still working to make it more friendly and easy to use.
 ## License
