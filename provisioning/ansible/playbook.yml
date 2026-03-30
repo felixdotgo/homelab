@@ -1,0 +1,6 @@
+---
+- name: Provision K3S worker nodes
+  hosts: workers
+  become: true
+  roles:
+    - k3s-agent

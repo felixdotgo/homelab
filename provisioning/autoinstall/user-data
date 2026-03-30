@@ -1,0 +1,56 @@
+#cloud-config
+autoinstall:
+  version: 1
+
+  locale: en_US.UTF-8
+  timezone: Asia/Ho_Chi_Minh
+  keyboard:
+    layout: us
+
+  # Use entire disk with LVM
+  storage:
+    layout:
+      name: lvm
+
+  # Network: DHCP on all interfaces
+  network:
+    version: 2
+    ethernets:
+      id0:
+        match:
+          name: en*
+        dhcp4: true
+
+  # Create default user
+  # TODO: Replace ssh key with your own public key
+  identity:
+    hostname: k3s-worker
+    username: felix
+    # Password: changeme (mkpasswd --method=SHA-512)
+    # TODO: Replace with your own password hash (run: mkpasswd --method=SHA-512)
+    password: "$6$rounds=4096$randomsalt$placeholder"
+
+  # Install SSH server and required packages for K3S
+  ssh:
+    install-server: true
+    allow-pw: true
+    # TODO: Add your SSH public key here
+    authorized-keys: []
+
+  packages:
+    - curl
+    - open-iscsi
+    - nfs-common
+    - python3
+    - sudo
+    - avahi-daemon
+
+  # Run after first boot
+  late-commands:
+    - echo 'felix ALL=(ALL) NOPASSWD:ALL' > /target/etc/sudoers.d/felix
+    - chmod 440 /target/etc/sudoers.d/felix
+    # Enable avahi so the node is discoverable via mDNS (k3s-worker.local)
+    - curtin in-target -- systemctl enable avahi-daemon
+
+  # Reboot after installation
+  shutdown: reboot

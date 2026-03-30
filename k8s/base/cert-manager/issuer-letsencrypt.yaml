@@ -4,11 +4,12 @@ metadata:
   name: letsencrypt-issuer
 spec:
   acme:
-    # You must replace this email address with your own.
-    # Let's Encrypt will use this to contact you about expiring
-    # certificates, and issues related to your account.
+    # TODO: Replace with your real email address.
+    # Let's Encrypt uses this to notify you about expiring certificates.
     email: example@email.com
-    # server: https://acme-v02.api.letsencrypt.org/directory
+    # TODO: When ready for production, comment out the staging server
+    # and uncomment the production server below.
+    # Production: https://acme-v02.api.letsencrypt.org/directory
     server: https://acme-staging-v02.api.letsencrypt.org/directory
     privateKeySecretRef:
       # Secret resource that will be used to store the account's private key.

@@ -5,6 +5,8 @@ DIRNAME=$(dirname $0)
 source "$DIRNAME/bash-scripts/colors.sh"
 # source "$DIRNAME/bash-scripts/parse_env.sh"
 
+K3S_CHANNEL="${K3S_CHANNEL:-stable}"
+
 UNAMECHK=`uname`
 HOST_IP=""
 
@@ -16,13 +18,13 @@ fi
 
 blue "Host IP: $HOST_IP"
 
-if ! [ -x "$(command -v helm)"]; then
+if ! [ -x "$(command -v helm)" ]; then
   red "helm is not installed. Installing now..."
   curl -sfL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | sh
 fi
 
-
-curl -sfL https://get.k3s.io | INSTALL_K3S_CHANNEL="v1.25.7+k3s1" INSTALL_K3S_EXEC="server" sh -
+blue "Installing K3S (channel: $K3S_CHANNEL)..."
+curl -sfL https://get.k3s.io | INSTALL_K3S_CHANNEL="$K3S_CHANNEL" INSTALL_K3S_EXEC="server" sh -
 
 blue "Generate kube_config file (root permission required)"
 sudo cp /etc/rancher/k3s/k3s.yaml ./kube_config

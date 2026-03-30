@@ -5,7 +5,8 @@ global:
 prometheus:
   enabled: false
 
-installCRDs: true
+crds:
+  enabled: true
 ingressShim:
   defaultIssuerName: letsencrypt-issuer
   defaultIssuerKind: ClusterIssuer
