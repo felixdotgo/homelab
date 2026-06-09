@@ -1,7 +1,9 @@
 global:
   postgresql:
     auth:
-      postgresPassword: yourdbpassword
+      existingSecret: gitea-postgresql-auth
+      secretKeys:
+        adminPasswordKey: postgres-password
 
 ingress:
   enabled: false
@@ -13,9 +15,8 @@ ingress:
           pathType: Prefix
 
 admin:
-  existingSecret:
+  existingSecret: gitea-admin-auth
   username: gitea_admin
-  password: r8sA8CPHD9!bt6d
   email: gitea@local.domain
 
 service:

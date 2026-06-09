@@ -1,4 +1,14 @@
 #!/usr/bin/env bash
+set -euo pipefail
+
+DIRNAME=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+cd "$DIRNAME"
+
+if ! command -v helmfile >/dev/null 2>&1; then
+  echo "helmfile is required but was not found." >&2
+  exit 127
+fi
+
 helmfile repos
 helmfile apply
 

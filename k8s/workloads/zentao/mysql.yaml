@@ -1,5 +1,5 @@
 auth:
-  rootPassword: "root"
+  rootPassword: "CHANGE_ME_MYSQL_ROOT_PASSWORD"
   database: "zentao"
-  username: "myuser"
-  password: "mypassword"
+  username: "zentao"
+  password: "CHANGE_ME_MYSQL_USER_PASSWORD"

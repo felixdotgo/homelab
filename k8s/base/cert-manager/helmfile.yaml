@@ -1,7 +1,10 @@
 releases:
   - name: cert-manager
     namespace: cert-manager
+    createNamespace: true
     chart: jetstack/cert-manager
     version: 1.7.2
+    missingFileHandler: Warn
     values:
       - values.yaml
+      - values.local.yaml

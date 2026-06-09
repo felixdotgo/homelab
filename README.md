@@ -11,17 +11,17 @@ After working with Kubernetes for a year, I think it's time to build a cluster a
 
 
 ## My homelab specs and cost
-| #                   | Specs                                                                                                         | Cost                                |
-| ------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| Internet connection | 1Gbps bandwidth                                                                                               | $10/month                           |
-| Router              | Xiaomi CR6608                                                                                                 | $30 (I bought a used one on Shopee) |
-| Cluster             | Dell optiplex 3060 small form factor: <ul><li>Intel core i5 8400</li><li>16GB RAM</li><li>256GB SSD</li></ul> | $250                                |
-| Operating System | Ubuntu Server 22.04 | Free |
+| # | Specs | Cost |
+| - | - | - |
+| Internet connection | 1Gbps bandwidth | $10/month |
+| Router              | Xiaomi CR6608 | $30 (I bought a used one on Shopee) |
+| Cluster             | Dell optiplex 3060 small form factor: <ul><li>Intel core i5 8400</li><li>16GB RAM</li><li>256GB SSD</li></ul> | $250 |
+| Operating System    | Ubuntu Server 22.04 | Free |
 
 ## Deploy cluster
 ### Master node
 ```bash
-make run-master
+make bootstrap:master
 ```
 After the master node started, you will see a `kube_config` file in the root, copy this file to `<home_path>/.kube/config` on your computer for managing the cluster later.
 ### Worker node
@@ -34,8 +34,10 @@ K3S_TOKEN="<your_token_value>"
 ```
 Then run your worker node
 ```bash
-make run-worker
+make bootstrap:worker
 ```
+
+The old `make run-master` and `make run-worker` targets are still available as aliases.
 
 
 ## Deploy workloads
@@ -53,40 +55,50 @@ You will have structure like this when decode the token value
 }
 ```
 
-Go to `k8s/base/cloudflared/values.yaml` and update your tunnel informations.
+Keep local-only overrides in `values.local.yaml` next to any chart values file. Files matching `*.local.yaml` are ignored by git and are loaded by Helmfile when present. For Cloudflare Tunnel, put your real tunnel values in `k8s/base/cloudflared/values.local.yaml` and keep `values.yaml` as the tracked example/default.
 #### Gitea (under testing)
 Gitea will be exposed to the internet by using CloudFlare Tunnel. Unfortunately, default port 22 is not supported ([read more here](https://developers.cloudflare.com/fundamentals/get-started/reference/network-ports/)), then we need to work around with `~/.ssh/config` file.
 
-First of all, update your config in `k8s/workloads/gitea/values.yaml`. For example, ssh domain is `git.yourdomain.com` and gitea domain is `gitea.yourdomain.com`, we will have `~/.ssh/config` like this
+First of all, update your config in `k8s/workloads/gitea/values.local.yaml`. For example, ssh domain is `git.yourdomain.com` and gitea domain is `gitea.yourdomain.com`, we will have `~/.ssh/config` like this
 ```
 Host git.yourdomain.com
     ProxyCommand /usr/local/bin/cloudflared access ssh --hostname %h
 ```
 Please note that your need to change `/usr/local/bin/cloudflared` path match the path on your machine.
 
+Gitea expects these Kubernetes Secrets by default:
+```bash
+kubectl create namespace gitea
+kubectl -n gitea create secret generic gitea-admin-auth \
+  --from-literal=username=gitea_admin \
+  --from-literal=password='<admin-password>' \
+  --from-literal=email=gitea@local.domain
+kubectl -n gitea create secret generic gitea-postgresql-auth \
+  --from-literal=postgres-password='<postgres-password>'
+```
+
 Finally, update your tunnel public hostnames and you're good to go
 ![](docs/images/tunnel-config.jpg)
-### 3. Deploy base workloads
+### 2. Deploy base workloads
 After finishing the configuration part, use these commands to deploy base workloads for our cluster. These workloads will be the backbone for the entire cluster, they are including monitoring, cert manager, tunnel, ...
 ```bash
-# Move to k8s/base directory
-cd k8s/base
-# Run deploy script
-./deploy.sh
+make deploy:base
 ```
-### 4. Deploy workloads
+### 3. Deploy workloads
 Finally after base workloads has been deployed, you can deploy your workloads. This `workloads` directory will be the place that you put all of your k8s applications.
 ```bash
-# Move to k8s/workloads directory
-cd k8s/workloads
-# Run deploy script
-./deploy.sh
+make deploy:workloads
+```
+
+Run local checks before deploying:
+```bash
+make validate
 ```
 
 ## Added applications
 | Logo | Name | Description |
 | - | - | - |
-| <img src="https://upload.wikimedia.org/wikipedia/commons/1/1b/Traefik.logo.png" width="48px" /> | Traefik | Kubernetes ingress. |
+| <img src="https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/images/NGINX-Ingress-Controller-product-icon.svg" width="48px" /> | ingress-nginx | Kubernetes ingress. |
 | <img src="https://raw.githubusercontent.com/cert-manager/cert-manager/d53c0b9270f8cd90d908460d69502694e1838f5f/logo/logo-small.png" width="48px" /> | Cert manager | Let's encrypt certificate manager. |
 | <img src="https://gitlab.com/uploads/-/system/project/avatar/928825/grafana_icon.png" width="48px" /> | Grafana | Dashboard monitoring. |
 | <img src="https://files.readme.io/e5e1b43-grafana-loki.png" width="48px" /> | Loki | Log aggregation for grafana. |

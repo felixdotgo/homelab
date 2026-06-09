@@ -1,7 +1,10 @@
 releases:
   - name: cloudflared
     namespace: cloudflared
+    createNamespace: true
     chart: kubitodev/cloudflared
     version: 1.0.2
+    missingFileHandler: Warn
     values:
       - values.yaml
+      - values.local.yaml

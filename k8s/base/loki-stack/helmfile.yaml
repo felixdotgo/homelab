@@ -1,7 +1,10 @@
 releases:
   - name: grafana
     namespace: system-monitor
+    createNamespace: true
     chart: grafana/loki-stack
     version: 2.9.10
+    missingFileHandler: Warn
     values:
       - values.yaml
+      - values.local.yaml

@@ -4,4 +4,4 @@ config:
     baseUrl: "zentao.yourdomain.com"
   mysql:
     host: "zentao-mysql.project-management.svc"
-    password: "root"
+    password: "CHANGE_ME_ZENTAO_MYSQL_PASSWORD"

@@ -1,7 +1,10 @@
 releases:
   - name: adguard-home
     namespace: adguard
+    createNamespace: true
     chart: rm3l/adguard-home
     version: 0.13.0
+    missingFileHandler: Warn
     values:
       - values.yaml
+      - values.local.yaml

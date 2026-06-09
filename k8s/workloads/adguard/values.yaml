@@ -1,7 +1,7 @@
 ingresses:
   adminPanel:
     enabled: true
-    className: traefik
+    className: nginx
     hosts:
       - host: adguard-admin.yourdomain.com
         paths:
@@ -10,7 +10,7 @@ ingresses:
 
   http:
     enabled: true
-    className: traefik
+    className: nginx
     hosts:
       - host: adguard.yourdomain.com
         paths:
@@ -19,7 +19,7 @@ ingresses:
 
   https:
     enabled: true
-    className: traefik
+    className: nginx
     hosts:
       - host: adguard.yourdomain.com
         paths:
