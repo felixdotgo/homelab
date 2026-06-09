@@ -18,26 +18,147 @@ After working with Kubernetes for a year, I think it's time to build a cluster a
 | Cluster             | Dell optiplex 3060 small form factor: <ul><li>Intel core i5 8400</li><li>16GB RAM</li><li>256GB SSD</li></ul> | $250 |
 | Operating System    | Ubuntu Server 22.04 | Free |
 
-## Deploy cluster
-### Master node
+## Deployment paths
+
+Choose the path that matches the hardware you currently have.
+
+### Case 1: One laptop and one PC server, manual OS install
+
+Use this path when the PC already has Ubuntu Server installed, or when you are okay installing Ubuntu Server manually from a USB drive.
+
+In this setup:
+- The laptop is your control machine.
+- The PC is the single-node K3s server.
+- PXE is not required.
+
+On the PC server, install the basic tools and clone this repo:
+```bash
+sudo apt update
+sudo apt install -y git make curl
+git clone <repo-url> homelab
+cd homelab
+```
+
+Bootstrap the PC as the K3s master node:
 ```bash
 make bootstrap:master
 ```
-After the master node started, you will see a `kube_config` file in the root, copy this file to `<home_path>/.kube/config` on your computer for managing the cluster later.
-### Worker node
-You can skip this part if you just want to run single node cluster. Before start your worker node, first create the `.env` file at the root directory with the following format
+
+After the master node starts, the script creates `kube_config` in the repo root. Copy it from the PC to your laptop:
+```bash
+mkdir -p ~/.kube
+scp <server-user>@<server-ip>:~/homelab/kube_config ~/.kube/config
+```
+
+Verify from the laptop:
+```bash
+kubectl get nodes
+```
+
+For a one-PC homelab, this is enough to deploy base services and workloads.
+
+### Case 2: One laptop and one PC server, PXE install the master OS
+
+Use this path when you want the laptop to install Ubuntu Server onto the PC through the network. This is the most automated flow available with one laptop and one PC.
+
+In this setup:
+- The laptop temporarily acts as the PXE/TFTP/HTTP server.
+- The PC boots from the network and installs Ubuntu Server using autoinstall.
+- After the PC reboots into Ubuntu, you SSH into it and run `make bootstrap:master`.
+
+Important constraints:
+- The laptop and PC must be on the same LAN, preferably wired Ethernet.
+- The PC BIOS/UEFI must have network boot/PXE enabled.
+- The autoinstall config uses the whole target disk. Back up anything important on the PC first.
+- Review `provisioning/pxe/dnsmasq.conf` before running PXE. Set `interface` and `dhcp-range` for your LAN.
+- Review `provisioning/autoinstall/user-data`. Set hostname, username, password hash, and SSH public key before booting the PC.
+
+On the laptop, install the required client tools and clone this repo:
+```bash
+sudo apt update
+sudo apt install -y git make curl kubectl helm
+git clone <repo-url> homelab
+cd homelab
+```
+
+Prepare the PXE server:
+```bash
+make provision:pxe
+```
+
+Optional overrides:
+```bash
+# Reuse a local ISO instead of downloading one
+LOCAL_ISO=/path/to/ubuntu-22.04.5-live-server-amd64.iso make provision:pxe
+
+# Change the Ubuntu ISO version
+UBUNTU_VERSION=22.04.5 make provision:pxe
+```
+
+Boot the PC from network/PXE. After Ubuntu installation finishes and the PC reboots, discover its IP from the laptop:
+```bash
+make provision:discover
+```
+
+SSH into the PC, clone the repo, and bootstrap it as the K3s master:
+```bash
+ssh <server-user>@<server-ip>
+sudo apt update
+sudo apt install -y git make curl
+git clone <repo-url> homelab
+cd homelab
+make bootstrap:master
+```
+
+Copy kubeconfig back to the laptop:
+```bash
+mkdir -p ~/.kube
+scp <server-user>@<server-ip>:~/homelab/kube_config ~/.kube/config
+kubectl get nodes
+```
+
+At this point the PC is your master node. You can deploy base services and workloads from the laptop or from the PC.
+
+### Case 3: Add worker nodes after the master exists
+
+Use this path only when you have extra machines beyond the first PC server.
+
+If the worker already has Ubuntu Server installed, create `.env` on the worker from `sample.env`:
 ```bash
 # The master node IP is the IP of the machine that you run master node on it
 K3S_URL=https://<your_master_node_ip>:6443
 # The token value could be found at /var/lib/rancher/k3s/server/token
 K3S_TOKEN="<your_token_value>"
 ```
-Then run your worker node
+
+Then join it to the cluster:
 ```bash
 make bootstrap:worker
 ```
 
-The old `make run-master` and `make run-worker` targets are still available as aliases.
+If you want to install worker OS images by PXE, run the PXE server from the existing master node or another machine on the LAN:
+```bash
+make provision:pxe
+make provision:discover
+```
+
+Copy the example Ansible inventory and fill in worker IPs, K3s URL, token, and K3s version:
+```bash
+cp provisioning/ansible/inventory.example.ini provisioning/ansible/inventory.ini
+vim provisioning/ansible/inventory.ini
+```
+
+Provision all workers in the inventory:
+```bash
+make provision:nodes
+```
+
+Or wait for and provision a single worker:
+```bash
+make provision:node IP=<node-ip-or-hostname>
+```
+
+The old `make run-master`, `make run-worker`, `setup-pxe`, `discover`, `provision`, and `add-node` targets are still available as aliases.
 
 
 ## Deploy workloads
@@ -95,36 +216,19 @@ Run local checks before deploying:
 make validate
 ```
 
-## Provision worker nodes with PXE
-The `provisioning` directory contains an optional PXE/autoinstall flow for adding worker nodes. It can configure a PXE boot server, discover new nodes, and run Ansible to install the K3s agent.
+## PXE provisioning notes
 
-Set up the PXE server on the machine that will serve TFTP/HTTP boot assets:
-```bash
-make provision:pxe
-```
+The `provisioning` directory contains the optional PXE/autoinstall flow. It prepares:
+- TFTP boot files under `/srv/tftp`.
+- Autoinstall HTTP files under `/srv/autoinstall`.
+- A proxy-DHCP `dnsmasq` config for PXE boot.
+- Ansible tasks for installing the K3s agent on worker nodes.
 
-Useful local overrides:
-```bash
-# Reuse an ISO instead of downloading one
-LOCAL_ISO=/path/to/ubuntu-22.04.5-live-server-amd64.iso make provision:pxe
+Use it in two different ways:
+- From the laptop, to install Ubuntu Server onto the first PC before that PC becomes the master.
+- From an existing master, to install and join additional worker nodes later.
 
-# Change the Ubuntu ISO version
-UBUNTU_VERSION=22.04.5 make provision:pxe
-```
-
-Before booting new machines, review:
-- `provisioning/pxe/dnsmasq.conf` for the network interface and subnet.
-- `provisioning/autoinstall/user-data` for SSH keys, username, password hash, and packages.
-- Copy `provisioning/ansible/inventory.example.ini` to `provisioning/ansible/inventory.ini`, then fill in worker IPs, K3s URL, token, and K3s version.
-
-Discover and provision nodes:
-```bash
-make provision:discover
-make provision:nodes
-make provision:node IP=<node-ip-or-hostname>
-```
-
-The old PXE branch target names `setup-pxe`, `discover`, `provision`, and `add-node` are still available as aliases.
+Do not expect the first PC to PXE provision itself before it has an OS. A PXE server must already be running somewhere else on the LAN. With one laptop and one PC, that "somewhere else" is the laptop.
 
 ## Added applications
 | Logo | Name | Description |
