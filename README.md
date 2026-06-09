@@ -95,6 +95,37 @@ Run local checks before deploying:
 make validate
 ```
 
+## Provision worker nodes with PXE
+The `provisioning` directory contains an optional PXE/autoinstall flow for adding worker nodes. It can configure a PXE boot server, discover new nodes, and run Ansible to install the K3s agent.
+
+Set up the PXE server on the machine that will serve TFTP/HTTP boot assets:
+```bash
+make provision:pxe
+```
+
+Useful local overrides:
+```bash
+# Reuse an ISO instead of downloading one
+LOCAL_ISO=/path/to/ubuntu-22.04.5-live-server-amd64.iso make provision:pxe
+
+# Change the Ubuntu ISO version
+UBUNTU_VERSION=22.04.5 make provision:pxe
+```
+
+Before booting new machines, review:
+- `provisioning/pxe/dnsmasq.conf` for the network interface and subnet.
+- `provisioning/autoinstall/user-data` for SSH keys, username, password hash, and packages.
+- Copy `provisioning/ansible/inventory.example.ini` to `provisioning/ansible/inventory.ini`, then fill in worker IPs, K3s URL, token, and K3s version.
+
+Discover and provision nodes:
+```bash
+make provision:discover
+make provision:nodes
+make provision:node IP=<node-ip-or-hostname>
+```
+
+The old PXE branch target names `setup-pxe`, `discover`, `provision`, and `add-node` are still available as aliases.
+
 ## Added applications
 | Logo | Name | Description |
 | - | - | - |

@@ -1,7 +1,7 @@
-.PHONY: help bootstrap\:master bootstrap\:worker deploy\:base deploy\:workloads validate validate\:shell validate\:yaml validate\:helmfile run-master run-worker
+.PHONY: help bootstrap\:master bootstrap\:worker deploy\:base deploy\:workloads provision\:pxe provision\:discover provision\:nodes provision\:node validate validate\:shell validate\:yaml validate\:helmfile run-master run-worker setup-pxe discover provision add-node
 
-SHELL_SCRIPTS := $(shell find setup k8s -name '*.sh' -type f)
-YAML_FILES := $(shell find k8s -name '*.yaml' -o -name '*.yml')
+SHELL_SCRIPTS := $(shell find setup k8s provisioning -name '*.sh' -type f)
+YAML_FILES := $(shell find k8s provisioning -name '*.yaml' -o -name '*.yml')
 
 help:
 	@printf "Homelab targets:\n"
@@ -9,6 +9,10 @@ help:
 	@printf "  bootstrap:worker    Join a worker node to the K3s cluster\n"
 	@printf "  deploy:base         Deploy base cluster services\n"
 	@printf "  deploy:workloads    Deploy application workloads\n"
+	@printf "  provision:pxe       Configure the PXE boot server\n"
+	@printf "  provision:discover  Discover provisioned nodes on the network\n"
+	@printf "  provision:nodes     Provision all worker nodes in Ansible inventory\n"
+	@printf "  provision:node      Wait for and provision one node; requires IP=<node>\n"
 	@printf "  validate            Run all local validation checks\n"
 	@printf "  validate:shell      Check shell script syntax\n"
 	@printf "  validate:yaml       Check Kubernetes YAML syntax\n"
@@ -25,6 +29,18 @@ deploy\:base:
 
 deploy\:workloads:
 	@bash ./k8s/workloads/deploy.sh
+
+provision\:pxe:
+	@$(MAKE) -C provisioning provision\:pxe
+
+provision\:discover:
+	@$(MAKE) -C provisioning provision\:discover
+
+provision\:nodes:
+	@$(MAKE) -C provisioning provision\:nodes
+
+provision\:node:
+	@$(MAKE) -C provisioning provision\:node IP="$(IP)"
 
 validate: validate\:shell validate\:yaml validate\:helmfile
 
@@ -44,3 +60,15 @@ run-master:
 
 run-worker:
 	@$(MAKE) bootstrap\:worker
+
+setup-pxe:
+	@$(MAKE) provision\:pxe
+
+discover:
+	@$(MAKE) provision\:discover
+
+provision:
+	@$(MAKE) provision\:nodes
+
+add-node:
+	@$(MAKE) provision\:node IP="$(IP)"

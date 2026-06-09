@@ -1,3 +1,4 @@
 .env
 kube_config
 *.local.yaml
+provisioning/ansible/inventory.ini
